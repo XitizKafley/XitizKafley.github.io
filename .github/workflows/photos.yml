@@ -7,44 +7,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Apply portfolio updates
+      - name: Glassmorphism and balanced tagline
         run: |
           python3 - <<'PY'
           import re, glob
-          style='<style>.hero{background-image:linear-gradient(rgba(5,8,18,.72),rgba(5,8,18,.88)),url(assets/hero.jpg);background-size:cover;background-position:center}.photo{width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:14px;display:block}.gallery-photo{width:100%;height:420px;object-fit:cover;border-radius:14px;display:block}</style>'
-          balanced='Fintech, automation, engineering, modelling, events and Sikkim tools — one portfolio, many sides.'
-          sections={
-          'index.html':'<section class="section"><p class="eyebrow">The full picture</p><h2>Not about one thing.</h2><p class="lead">'+balanced+'</p><div class="grid"><div class="card"><h3>Fintech &amp; automation</h3><p>Escalations, operations and automation that removes manual work.</p></div><div class="card"><h3>Engineering</h3><p>Vertical-axis windmill, fully manufactured EV and IC-engine cars, and IKR Season 5 nationals in Madhya Pradesh with Team Variable.</p></div><div class="card"><h3>Modelling &amp; events</h3><p>Modelling, hosting supercar and superbike shows, and community events.</p></div><div class="card"><h3>Business &amp; community</h3><p>Manager at Fox Drive car rental in Punjab, real-estate broker during college days around Law Gate, and Media and Publicity Secretary for NESOJ.</p></div><div class="card"><h3>Sikkim</h3><p>Tools and projects built for Sikkim and the Northeast.</p></div></div><img class="gallery-photo" src="assets/portrait.png" alt="Kshitij Sharma portrait"></section>',
-          'experience.html':'<section class="section"><p class="eyebrow">Earlier chapters</p><h2>Business, community and events</h2><div class="grid"><div class="card"><h3>Manager — Fox Drive Car Rental, Punjab</h3><p>Managed car-rental operations in Punjab: customers, fleet readiness, bookings and day-to-day problem solving.</p></div><div class="card"><h3>Real Estate Broker — College Days, Law Gate</h3><p>Worked as a real-estate broker during college days around Law Gate, helping students and families find rooms and homes near campus.</p></div><div class="card"><h3>Media and Publicity Secretary — NESOJ</h3><p>Media and Publicity Secretary, NESOJ (North East Students Organisation, Punjab), Sep 2022 – Jan 2024, Jalandhar, Punjab.</p></div><div class="card"><h3>Host — Supercar &amp; Superbike Shows</h3><p>Hosted supercar and superbike shows, working the crowd, the stage and the machines.</p></div></div></section>',
-          'projects.html':'<section class="section"><p class="eyebrow">Engineering projects</p><h2>Built, not just drawn</h2><div class="grid"><div class="card"><h3>Vertical-Axis Windmill</h3><p>Designed and built a vertical-axis windmill project.</p></div><div class="card"><h3>Fully Manufactured EV Car</h3><p>Built a fully manufactured electric vehicle car — chassis, powertrain and assembly.</p></div><div class="card"><h3>Fully Manufactured IC-Engine Car</h3><p>Built a fully manufactured internal-combustion engine car.</p></div><div class="card"><h3>IKR Season 5 — Team Variable</h3><p>Competed at IKR Season 5 nationals in Madhya Pradesh with Team Variable.</p></div></div></section>',
-          'modelling-events.html':'<section class="section"><p class="eyebrow">On stage</p><h2>Supercars, superbikes and community</h2><p class="lead">Hosting supercar and superbike shows, modelling, and serving as Media and Publicity Secretary for NESOJ (North East Students Organisation, Punjab), Sep 2022 – Jan 2024, Jalandhar.</p><img class="gallery-photo" src="assets/hero.jpg" alt="Kshitij Sharma editorial photo"><img class="gallery-photo" src="assets/portrait.png" alt="Kshitij Sharma portrait"></section>',
-          'about.html':'<section class="section"><p class="eyebrow">In short</p><h2>Many sides, one person</h2><p class="lead">'+balanced+' Manager at Fox Drive car rental in Punjab, real-estate broker in college days around Law Gate, engineering builder of a vertical windmill and fully manufactured EV and IC cars, host of supercar and superbike shows, NESOJ Media and Publicity Secretary, and IKR Season 5 nationals competitor in Madhya Pradesh with Team Variable.</p></section>'}
+          glass='<style id="glass">body{background-image:linear-gradient(rgba(4,6,14,.78),rgba(4,6,14,.92)),url(assets/hero.jpg);background-size:cover;background-position:center;background-attachment:fixed}header,nav,.nav,.navbar{background:rgba(10,14,28,.42)!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid rgba(255,255,255,.16)}.card,.titem,.stat,section .card{background:rgba(255,255,255,.08)!important;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.18)!important;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.35)}.btn{background:rgba(255,255,255,.10);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22)}</style>'
           for path in glob.glob('*.html'):
-              s=open(path).read()
-              orig=s
-              n=[0]
-              def repl(m):
-                  n[0]+=1
-                  src='assets/hero.jpg' if n[0]%2 else 'assets/portrait.png'
-                  return '<img class="gallery-photo" src="'+src+'" alt="Kshitij Sharma photo">'
-              s=re.sub(r'<iframe[^>]*instagram[^>]*>.*?</iframe>',repl,s,flags=re.I|re.S)
-              s=re.sub(r'<iframe[^>]*instagram[^>]*/>','',s,flags=re.I)
-              s=re.sub(r'[^<]{0,80}case no one else can close[^<]{0,40}',balanced,s,flags=re.I)
-              s=s.replace('Fintech Escalations, Automation and Sikkim Tools','Fintech, Automation, Engineering, Modelling, Events and Sikkim')
-              if '</head>' in s and 'assets/hero.jpg' not in s.split('</head>')[0]:
-                  s=s.replace('</head>',style+'</head>',1)
-              if path in sections and 'The full picture' not in s and 'Earlier chapters' not in s and 'Built, not just drawn' not in s and 'Supercars, superbikes and community' not in s and 'Many sides, one person' not in s:
-                  sec=sections[path]
-                  if '</main>' in s: s=s.replace('</main>',sec+'</main>',1)
-                  elif '<footer' in s: s=s.replace('<footer',sec+'<footer',1)
-                  else: s=s.replace('</body>',sec+'</body>',1)
+              s=open(path).read(); orig=s
+              s=s.replace('The case nobody else can close.','Fintech, automation, engineering, modelling, events &amp; Sikkim.')
+              s=re.sub(r'Fintech escalations SME and automation builder[^<]*','Fintech and automation, engineering builds, modelling and events, business and community work, and tools for Sikkim — balanced across all of it.',s)
+              s=re.sub(r'<p class=mut>Hero:[^<]*<a[^>]*>View original post</a></p>','',s)
+              s=re.sub(r'<iframe[^>]*instagram[^>]*>.*?</iframe>','<img class="gallery-photo" src="assets/hero.jpg" alt="Kshitij Sharma photo">',s,flags=re.I|re.S)
+              if 'id="glass"' not in s and '</head>' in s:
+                  s=s.replace('</head>',glass+'</head>',1)
               if s!=orig:
-                  open(path,'w').write(s); print(path,'updated, embeds replaced',n[0])
+                  open(path,'w').write(s); print(path,'glass updated')
           PY
       - name: Commit updates
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add '*.html'
-          git commit -m "Balance portfolio, direct photos, add experience and engineering" || exit 0
+          git commit -m "Glassmorphism cards/nav over background photo, balanced tagline" || exit 0
           git push
