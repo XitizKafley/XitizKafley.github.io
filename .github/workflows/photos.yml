@@ -1,0 +1,32 @@
+name: Fetch portfolio photos
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download photos directly
+        run: |
+          python3 - <<'PY'
+          import re, html, urllib.request
+          photos={'hero':'DGcLT3YoX2y','photo-suit':'Dg6XDxcH2fd','photo-fitness':'DSrvTmukvlc','photo-lifestyle':'DXEa-4vGF9p','photo-travel':'Dbalrt6kuUg','photo-editorial':'DGcLT3YoX2y','photo-landscape':'DKpwCygTDM4'}
+          for name,code in photos.items():
+              req=urllib.request.Request('https://www.instagram.com/p/'+code+'/',headers={'User-Agent':'facebookexternalhit/1.1'})
+              page=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore')
+              m=re.search(r'property="og:image" content="([^"]+)"',page) or re.search(r'content="([^"]+)" property="og:image"',page)
+              if not m: raise SystemExit('no og:image for '+code)
+              url=html.unescape(m.group(1))
+              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
+              data=urllib.request.urlopen(req,timeout=30).read()
+              open('assets/'+name+'.jpg','wb').write(data)
+              print(name,len(data))
+          PY
+      - name: Commit photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/*.jpg
+          git commit -m "Add portfolio photos directly" || exit 0
+          git push
