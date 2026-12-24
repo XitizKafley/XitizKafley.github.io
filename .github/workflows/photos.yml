@@ -7,26 +7,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Glassmorphism and balanced tagline
+      - name: Remove likes and embeds text
         run: |
           python3 - <<'PY'
           import re, glob
-          glass='<style id="glass">body{background-image:linear-gradient(rgba(4,6,14,.78),rgba(4,6,14,.92)),url(assets/hero.jpg);background-size:cover;background-position:center;background-attachment:fixed}header,nav,.nav,.navbar{background:rgba(10,14,28,.42)!important;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid rgba(255,255,255,.16)}.card,.titem,.stat,section .card{background:rgba(255,255,255,.08)!important;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.18)!important;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.35)}.btn{background:rgba(255,255,255,.10);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22)}</style>'
           for path in glob.glob('*.html'):
               s=open(path).read(); orig=s
-              s=s.replace('The case nobody else can close.','Fintech, automation, engineering, modelling, events &amp; Sikkim.')
-              s=re.sub(r'Fintech escalations SME and automation builder[^<]*','Fintech and automation, engineering builds, modelling and events, business and community work, and tools for Sikkim — balanced across all of it.',s)
-              s=re.sub(r'<p class=mut>Hero:[^<]*<a[^>]*>View original post</a></p>','',s)
-              s=re.sub(r'<iframe[^>]*instagram[^>]*>.*?</iframe>','<img class="gallery-photo" src="assets/hero.jpg" alt="Kshitij Sharma photo">',s,flags=re.I|re.S)
-              if 'id="glass"' not in s and '</head>' in s:
-                  s=s.replace('</head>',glass+'</head>',1)
+              s=re.sub(r',?\s*\d+ likes\.?','.',s)
+              s=re.sub(r'Most-liked recent post — ','',s)
+              s=re.sub(r'<a[^>]*>View post</a>','',s)
+              s=s.replace('Recent public Instagram photos','Photos')
+              s=re.sub(r'Live embeds of[^<]*','Photos shown directly.',s)
+              s=re.sub(r'<iframe[^>]*>.*?</iframe>','',s,flags=re.S|re.I)
               if s!=orig:
-                  open(path,'w').write(s); print(path,'glass updated')
+                  open(path,'w').write(s); print(path,'cleaned')
           PY
       - name: Commit updates
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add '*.html'
-          git commit -m "Glassmorphism cards/nav over background photo, balanced tagline" || exit 0
+          git commit -m "Remove likes, post links and embed text; photos direct" || exit 0
           git push
